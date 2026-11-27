@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1d1f23" />
+    <title>Play Josh</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="top">
+        <h1>Play Josh</h1>
+        <span id="model-badge" class="badge" title="Which move predictor is loaded">loading…</span>
+      </header>
+
+      <section class="modes" role="radiogroup" aria-label="Difficulty">
+        <button class="mode" role="radio" data-mode="classic">
+          <strong>Classic Josh</strong><small>Faithful</small>
+        </button>
+        <button class="mode" role="radio" data-mode="josh2">
+          <strong>Josh 2.0</strong><small>+200–300</small>
+        </button>
+        <button class="mode" role="radio" data-mode="boss">
+          <strong>Final Boss</strong><small>Engine-backed</small>
+        </button>
+      </section>
+      <p id="mode-blurb" class="blurb"></p>
+
+      <div class="board-wrap">
+        <div id="board" class="cg-wrap"></div>
+        <div id="promo" class="promo" hidden></div>
+      </div>
+
+      <div class="status-row">
+        <span id="status" aria-live="polite"></span>
+        <span id="thinking" class="thinking" hidden><i></i><i></i><i></i></span>
+      </div>
+
+      <section class="controls">
+        <button id="new-white">New game (white)</button>
+        <button id="new-black">New game (black)</button>
+        <button id="undo">Undo</button>
+        <button id="flip">Flip</button>
+      </section>
+
+      <details class="insight">
+        <summary>Why did Josh play that?</summary>
+        <div id="insight-body"><p class="muted">Make a move to see Josh's reasoning.</p></div>
+      </details>
+
+      <p id="moves" class="moves"></p>
+      <p id="calibration" class="muted small"></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
