@@ -46,6 +46,11 @@ export interface ModeConfig {
   /** Hard guard against throwing material when the win% barely moves. */
   materialGuardCp: number;
 
+  /**
+   * Fraction of moves on which the engine check runs at all (1 = every move).
+   * Unassisted moves are sampled straight from the network, like Classic.
+   */
+  assistRate: number;
   /** Utility = styleWeight * ln(p_policy) - accuracyWeight * loss(in %). */
   styleWeight: number;
   accuracyWeight: number;
@@ -70,6 +75,7 @@ export const MODES: Record<ModeId, ModeConfig> = {
     slipRate: 0,
     slipLoss: 1,
     materialGuardCp: Infinity,
+    assistRate: 0,
     styleWeight: 1,
     accuracyWeight: 0,
     choiceTemperature: 1,
@@ -90,6 +96,7 @@ export const MODES: Record<ModeId, ModeConfig> = {
     slipRate: 0.08,
     slipLoss: 0.14,
     materialGuardCp: 250,
+    assistRate: 0.5,
     styleWeight: 1.0,
     accuracyWeight: 0.08,
     choiceTemperature: 0.8,
@@ -110,6 +117,7 @@ export const MODES: Record<ModeId, ModeConfig> = {
     slipRate: 0.01,
     slipLoss: 0.05,
     materialGuardCp: 120,
+    assistRate: 1,
     styleWeight: 0.6,
     accuracyWeight: 0.5,
     choiceTemperature: 0.3,
@@ -134,6 +142,7 @@ export const CLASSIC_FALLBACK: Partial<ModeConfig> = {
   slipRate: 0.15,
   slipLoss: 0.45,
   materialGuardCp: Infinity,
+  assistRate: 1,
   styleWeight: 1,
   accuracyWeight: 0.03,
   choiceTemperature: 1,

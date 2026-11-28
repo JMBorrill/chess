@@ -87,7 +87,7 @@ describe('decideMove', () => {
 
   it('Josh 2.0 keeps Josh\'s favourite when it is sound', async () => {
     const d = await decideMove({
-      fen: START, legal, ply: 0, mode: { ...MODES.josh2, slipRate: 0, choiceTemperature: 0 },
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 1, slipRate: 0, choiceTemperature: 0 },
       policy: fakePolicy({ e2e4: 0.6, d2d4: 0.3, g2g4: 0.1 }),
       engine: fakeEngine({ d2d4: 35, e2e4: 30, g2g4: -120 }),
       profile: DEFAULT_PROFILE,
@@ -98,7 +98,7 @@ describe('decideMove', () => {
 
   it('Josh 2.0 vetoes Josh\'s favourite when it blunders', async () => {
     const d = await decideMove({
-      fen: START, legal, ply: 0, mode: { ...MODES.josh2, slipRate: 0, choiceTemperature: 0 },
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 1, slipRate: 0, choiceTemperature: 0 },
       policy: fakePolicy({ g2g4: 0.7, e2e4: 0.2, d2d4: 0.1 }),
       engine: fakeEngine({ e2e4: 30, d2d4: 35, g2g4: -500 }),
       profile: DEFAULT_PROFILE,
@@ -109,7 +109,7 @@ describe('decideMove', () => {
 
   it('falls back to the engine move closest to Josh\'s style when everything he likes loses', async () => {
     const d = await decideMove({
-      fen: START, legal, ply: 0, mode: { ...MODES.josh2, slipRate: 0, maxCandidates: 2, engineTopN: 2 },
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 1, slipRate: 0, maxCandidates: 2, engineTopN: 2 },
       policy: fakePolicy({ g2g4: 0.6, f2f3: 0.38, e2e4: 0.01, d2d4: 0.01 }),
       engine: fakeEngine({ d2d4: 40, e2e4: 38, g2g4: -600, f2f3: -500 }),
       profile: DEFAULT_PROFILE,
@@ -134,21 +134,38 @@ describe('decideMove', () => {
       repertoire: { 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -': { c2c4: 5 } },
     };
     const ok = await decideMove({
-      fen: START, legal, ply: 0, mode: MODES.josh2, profile,
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 1 }, profile,
       policy: fakePolicy({ e2e4: 1 }), engine: fakeEngine({ e2e4: 30, c2c4: 25 }),
     });
     expect(ok).toMatchObject({ move: 'c2c4', reason: 'book' });
     const refuted = await decideMove({
-      fen: START, legal, ply: 0, mode: { ...MODES.josh2, slipRate: 0 }, profile,
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 1, slipRate: 0 }, profile,
       policy: fakePolicy({ e2e4: 1 }), engine: fakeEngine({ e2e4: 30, c2c4: -300 }),
     });
     expect(refuted.reason).not.toBe('book');
   });
 
+  it('assistRate: unassisted moves skip the engine entirely, assisted ones use it', async () => {
+    const off = fakeEngine({ e2e4: 30 });
+    const d0 = await decideMove({
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 0 },
+      policy: fakePolicy({ g2g4: 1 }), engine: off, profile: DEFAULT_PROFILE, rng: () => 0.5,
+    });
+    expect(off.calls.length).toBe(0);
+    expect(d0.reason).toBe('policy');
+    const on = fakeEngine({ e2e4: 30, g2g4: -500 });
+    const d1 = await decideMove({
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 0.6, slipRate: 0 },
+      policy: fakePolicy({ g2g4: 0.9, e2e4: 0.1 }), engine: on, profile: DEFAULT_PROFILE, rng: () => 0.5,
+    });
+    expect(on.calls.length).toBeGreaterThan(0);
+    expect(d1.move).toBe('e2e4');
+  });
+
   it('scores all candidates in one restricted search including the engine top move', async () => {
     const engine = fakeEngine({ d2d4: 35, e2e4: 30, g1f3: 28 });
     await decideMove({
-      fen: START, legal, ply: 0, mode: MODES.josh2,
+      fen: START, legal, ply: 0, mode: { ...MODES.josh2, assistRate: 1 },
       policy: fakePolicy({ e2e4: 0.9, g1f3: 0.1 }), engine, profile: DEFAULT_PROFILE,
     });
     const restricted = engine.calls.find((c) => c.searchmoves && c.multipv > 1)!;

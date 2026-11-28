@@ -30,16 +30,26 @@ import type { StyleStats } from './players';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** k = 0: barely filtered (close to Classic); k = 1: strict, deeper checks. */
-export function josh2AtKnob(k: number): Partial<ModeConfig> {
+/**
+ * Filter strictness at strictness s in [0, 1] (s = 0 lenient, 1 strict).
+ * Measured: even s = 0.25 is ~+690 Elo over Classic when applied on every
+ * move, because removing outright blunders dominates. So strictness is held
+ * at its midpoint and the dial is how OFTEN the check runs (assistRate).
+ */
+function filterAt(s: number): Partial<ModeConfig> {
   return {
-    maxLoss: +lerp(0.16, 0.03, k).toFixed(4),
-    slipLoss: +lerp(0.32, 0.07, k).toFixed(4),
-    slipRate: +lerp(0.15, 0.03, k).toFixed(4),
-    accuracyWeight: +lerp(0.02, 0.2, k).toFixed(4),
-    materialGuardCp: Math.round(lerp(500, 150, k)),
-    movetimeMs: Math.round(lerp(250, 700, k)),
+    maxLoss: +lerp(0.16, 0.03, s).toFixed(4),
+    slipLoss: +lerp(0.32, 0.07, s).toFixed(4),
+    slipRate: +lerp(0.15, 0.03, s).toFixed(4),
+    accuracyWeight: +lerp(0.02, 0.2, s).toFixed(4),
+    materialGuardCp: Math.round(lerp(500, 150, s)),
+    movetimeMs: Math.round(lerp(250, 700, s)),
   };
+}
+
+/** k = assistRate: fraction of moves on which Josh 2.0 gets the engine check. */
+export function josh2AtKnob(k: number): Partial<ModeConfig> {
+  return { ...filterAt(0.5), assistRate: +k.toFixed(4) };
 }
 
 /** Final Boss escalation ladder (level 0 = defaults in modes.ts). */
@@ -88,7 +98,7 @@ async function main() {
       'target-hi': { type: 'string', default: '300' },
       'max-iters': { type: 'string', default: '6' },
       'time-scale': { type: 'string', default: '0.7' },
-      'start-k': { type: 'string', default: '0.5' },
+      'start-k': { type: 'string', default: '0.35' },
       'boss-margin': { type: 'string', default: '150' },
       'allow-heuristic': { type: 'boolean', default: false },
       'skip-boss': { type: 'boolean', default: false },
@@ -140,7 +150,7 @@ async function main() {
   for (let i = 0; i < Number(values['max-iters']); i++) {
     const m = await measure(`josh2${JSON.stringify(josh2AtKnob(k))}`, 'classic', 100 + i);
     search.push({ k, est: m.est, tally: m.raw, style: m.style, classicStyle: m.styleOpp });
-    console.log(`[${elapsed()}] k=${k.toFixed(3)}  josh2 - classic: ${fmtElo(m.est)}`);
+    console.log(`[${elapsed()}] k=assistRate ${k.toFixed(3)}  josh2 - classic: ${fmtElo(m.est)}`);
     console.log(`           josh2 style: ${fmtStyle(m.style)}`);
     if (m.est.elo >= lo && m.est.elo <= hi) break;
     if (m.est.elo < lo) kLo = k;

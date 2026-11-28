@@ -1,0 +1,9 @@
+
+> josh-chess@0.1.0 calibrate
+> tsx bench/calibrate.ts --games 160 --jobs 4
+
+policy temperature: 1.12
+[6.1 min] k=0.500  josh2 - classic: +759 Elo [95% CI +639 … +1200] over 160 games (score 98.8%)
+           josh2 style: 4194 moves, 92 from repertoire; of 4097 decided: network #1 64.1%, network top-3 90.7%, engine fallback 0.0%, slips 0.2%
+[11.3 min] k=0.250  josh2 - classic: +688 Elo [95% CI +584 … +957] over 160 games (score 98.1%)
+           josh2 style: 4402 moves, 101 from repertoire; of 4289 decided: network #1 65.2%, network top-3 90.6%, engine fallback 0.0%, slips 0.3%

@@ -168,7 +168,11 @@ export async function decideMove(input: DecideInput): Promise<Decision> {
     };
   }
 
-  const useEngine = mode.useEngine && !!engine;
+  // On a fraction (1 - assistRate) of moves the engine is not consulted at
+  // all: Josh plays on intuition and can miss things, exactly like Classic.
+  // This is the main strength dial for Josh 2.0 (see bench/calibrate.ts).
+  const assisted = mode.assistRate >= 1 || rng() < mode.assistRate;
+  const useEngine = mode.useEngine && !!engine && assisted;
   const t0 = now();
   const policyP = policy.predict(fen, legal);
 
