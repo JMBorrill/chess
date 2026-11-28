@@ -1,0 +1,28 @@
+{
+ "ckpt": "out/ft_s_lr1e4.best.pt",
+ "variants": {
+  "fp32": {
+   "bytes": 1838714,
+   "max_abs_diff_vs_torch": 1.52587890625e-05,
+   "top1_agreement_vs_torch": 1.0,
+   "top1_accuracy": 0.5475,
+   "single_position_ms_cpu1thread": 0.7475178350068745
+  },
+  "fp32_opt": {
+   "bytes": 1838759,
+   "max_abs_diff_vs_torch": 1.52587890625e-05,
+   "top1_agreement_vs_torch": 1.0,
+   "top1_accuracy": 0.5475,
+   "single_position_ms_cpu1thread": 0.6465541500074323
+  },
+  "int8": {
+   "bytes": 490051,
+   "max_abs_diff_vs_torch": 1.6366183757781982,
+   "top1_agreement_vs_torch": 0.9715,
+   "top1_accuracy": 0.547,
+   "single_position_ms_cpu1thread": 1.0620319600093353
+  }
+ },
+ "chosen": "fp32_opt",
+ "bytes": 1838759
+}
