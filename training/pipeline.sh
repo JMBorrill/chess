@@ -80,10 +80,12 @@ stage export $PY export_onnx.py "$(cat reports/best_ckpt.txt)" "$MODELS/josh-pol
   --optimize --verify data/cache/josh/test.npz --report reports/export.json
 
 # ---- 4. calibration (Node, same code + engine as the browser) -------------
+stage strength_classic bash -c "cd '$ROOT' && npx tsx bench/strength.ts --positions 1200 --jobs $JOBS --out training/reports/strength_classic.json"
 stage calibrate bash -c "cd '$ROOT' && npm run calibrate -- --games $CAL_GAMES --jobs $JOBS"
-stage anchor bash -c "cd '$ROOT' && npm run anchor -- --jobs $JOBS"   # classic, default ladder
-stage anchor_josh2 bash -c "cd '$ROOT' && npm run anchor -- --mode josh2 --ladder 1500,1700,1900,2100 --jobs $JOBS"
-stage anchor_boss bash -c "cd '$ROOT' && npm run anchor -- --mode boss --ladder 1700,1900,2100,2400 --jobs $JOBS"
+stage strength bash -c "cd '$ROOT' && npx tsx bench/strength.ts --positions 1200 --jobs $JOBS --modes josh2,boss"
+stage anchor bash -c "cd '$ROOT' && npm run anchor -- --ladder skill0,skill3,1320,1500 --jobs $JOBS"   # classic
+stage anchor_josh2 bash -c "cd '$ROOT' && npm run anchor -- --mode josh2 --ladder skill3,1320,1500,1700 --jobs $JOBS"
+stage anchor_boss bash -c "cd '$ROOT' && npm run anchor -- --mode boss --ladder 1500,1700,1900,2100,2400 --jobs $JOBS"
 
 # ---- 5. validation --------------------------------------------------------
 stage tests bash -c "cd '$ROOT' && npm test && npx tsc --noEmit && $PY training/test_encoding.py && npm run build"

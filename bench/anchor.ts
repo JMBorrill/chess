@@ -30,10 +30,12 @@ async function main() {
   const rungs: unknown[] = [];
   const estimates: number[] = [];
   const weights: number[] = [];
-  for (const elo of values.ladder!.split(',').map(Number)) {
+  for (const rung of values.ladder!.split(',')) {
+    const isSkill = rung.startsWith('skill');
+    const elo = isSkill ? NaN : Number(rung);
     const r = await runMatch({
       a: values.mode!,
-      b: `sf:${elo}`,
+      b: isSkill ? `sfskill:${rung.slice(5)}` : `sf:${elo}`,
       games: Number(values.games),
       jobs: Number(values.jobs),
       seed: elo,
@@ -43,6 +45,11 @@ async function main() {
       quiet: true,
     });
     const est = eloFromTally(r);
+    if (isSkill) {
+      console.log(`${values.mode} vs Stockfish ${rung} (no official Elo): ${fmtElo(est)}`);
+      rungs.push({ sf: rung, wins: r.wins, draws: r.draws, losses: r.losses, elo: Math.round(est.elo), lo: Math.round(est.lo), hi: Math.round(est.hi) });
+      continue;
+    }
     console.log(`${values.mode} vs sf:${elo}: ${fmtElo(est)}  => performance ~${Math.round(elo + est.elo)}`);
     rungs.push({ sf: elo, wins: r.wins, draws: r.draws, losses: r.losses, elo: Math.round(est.elo), lo: Math.round(est.lo), hi: Math.round(est.hi) });
     // weight by information: results near 50% say the most
@@ -65,7 +72,8 @@ async function main() {
       {
         mode: values.mode,
         scale: 'Stockfish 18 lite UCI_Elo at 100 ms/move (NOT a chess.com or lichess rating)',
-        performance: Math.round(perf),
+        performance: Number.isFinite(perf) ? Math.round(perf) : null,
+        performanceNote: Number.isFinite(perf) ? 'weighted over rungs scoring 3-97%' : 'no UCI_Elo rung scored between 3% and 97%: outside the measurable range',
         rungs,
         profileRating: profile.rating ?? null,
         profileRatingSource: profile.ratingSource ?? null,

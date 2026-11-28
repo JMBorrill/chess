@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "bench": "tsx bench/match.ts",
     "calibrate": "tsx bench/calibrate.ts",
-    "anchor": "tsx bench/anchor.ts"
+    "anchor": "tsx bench/anchor.ts",
+    "strength": "tsx bench/strength.ts"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

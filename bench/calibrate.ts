@@ -115,14 +115,21 @@ async function main() {
 
   // ---- 1. Classic: fitted temperature ------------------------------------
   const tPath = join(import.meta.dirname, '..', 'training', 'reports', 'temperature.json');
-  const temperature = existsSync(tPath) ? (JSON.parse(readFileSync(tPath, 'utf8')).temperature as number) : 1;
+  const fitted = existsSync(tPath) ? (JSON.parse(readFileSync(tPath, 'utf8')).temperature as number) : 1;
+  // Prefer the temperature that matches Josh's real per-move quality on his
+  // held-out positions (bench/strength.ts): faithful ability, not just a
+  // faithful move distribution. Fall back to the NLL-fitted one.
+  const sPath = join(import.meta.dirname, '..', 'training', 'reports', 'strength_classic.json');
+  const matched = existsSync(sPath) ? (JSON.parse(readFileSync(sPath, 'utf8')).matchedClassicTemperature as number | null) : null;
+  const temperature = matched ?? fitted;
+  const temperatureSource = matched ? 'matched to Josh per-move quality (strength_classic.json)' : 'NLL fit on validation (temperature.json)';
   const base: ModeOverrides = {
     classic: { policyTemperature: temperature },
     josh2: { policyTemperature: temperature },
     boss: { policyTemperature: temperature },
   };
   writeCalibration(base); // matches below load it (useCalibration: true)
-  console.log(`policy temperature: ${temperature}`);
+  console.log(`policy temperature: ${temperature} (${temperatureSource}; NLL-fitted was ${fitted})`);
 
   const lo = Number(values['target-lo']);
   const hi = Number(values['target-hi']);
@@ -218,6 +225,8 @@ async function main() {
     target: [lo, hi],
     timeScale: common.timeScale,
     policyTemperature: temperature,
+    policyTemperatureSource: temperatureSource,
+    nllFittedTemperature: fitted,
     josh2: { knob: pick.k, ...round(josh2Est), style: styleSummary(pick.style) },
     josh2Search: search.map((s) => ({ k: s.k, ...round(s.est) })),
     classicStyle: styleSummary(classicStyle),

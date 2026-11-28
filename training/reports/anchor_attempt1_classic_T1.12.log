@@ -1,0 +1,11 @@
+
+> josh-chess@0.1.0 anchor
+> tsx bench/anchor.ts --jobs 4
+
+classic vs sf:1320: -1200 Elo [95% CI -1200 … -1200] over 40 games (score 0.0%)  => performance ~120
+classic vs sf:1500: -636 Elo [95% CI -1200 … -482] over 40 games (score 2.5%)  => performance ~864
+classic vs sf:1700: -1200 Elo [95% CI -1200 … -1200] over 40 games (score 0.0%)  => performance ~500
+classic vs sf:1900: -759 Elo [95% CI -1200 … -568] over 40 games (score 1.3%)  => performance ~1141
+
+classic performance rating (SF scale): ~NaN
+profile rating for Josh: 1579 (chess.com blitz (median of last 50 games))
