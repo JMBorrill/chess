@@ -1,0 +1,1 @@
+out/ft_s_lr1e4.best.pt
