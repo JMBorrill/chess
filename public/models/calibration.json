@@ -1,0 +1,120 @@
+{
+  "modes": {
+    "classic": {
+      "policyTemperature": 0.2
+    },
+    "josh2": {
+      "policyTemperature": 0.2,
+      "maxLoss": 0.095,
+      "slipLoss": 0.195,
+      "slipRate": 0.09,
+      "accuracyWeight": 0.11,
+      "materialGuardCp": 325,
+      "movetimeMs": 475,
+      "assistRate": 0.675
+    },
+    "boss": {
+      "policyTemperature": 0.2
+    }
+  },
+  "report": {
+    "generated": "2026-11-28",
+    "summary": "Josh 2.0 +216 Elo vs Classic (95% CI +178…+261, 320 games); Final Boss +500 vs Josh 2.0 (≈+717 vs Classic). Relative to the model of Josh, not human rating points.",
+    "disclaimer": "All Elo figures are relative between engine-driven bots in self-play at mobile time budgets. They are not chess.com/lichess ratings and need not transfer one-to-one to games against humans.",
+    "target": [
+      200,
+      300
+    ],
+    "timeScale": 0.7,
+    "policyTemperature": 0.2,
+    "policyTemperatureSource": "matched to Josh per-move quality (strength_classic.json)",
+    "nllFittedTemperature": 1.12,
+    "josh2": {
+      "knob": 0.675,
+      "elo": 216,
+      "lo": 178,
+      "hi": 261,
+      "games": 320,
+      "score": 0.777,
+      "style": {
+        "moves": 4998,
+        "fromRepertoire": 118,
+        "networkTop1": 0.862,
+        "networkTop3": 0.995,
+        "engineFallback": 0,
+        "slips": 0.003
+      }
+    },
+    "josh2Search": [
+      {
+        "k": 0.35,
+        "elo": 127,
+        "lo": 78,
+        "hi": 182,
+        "games": 160,
+        "score": 0.675
+      },
+      {
+        "k": 0.675,
+        "elo": 231,
+        "lo": 175,
+        "hi": 299,
+        "games": 160,
+        "score": 0.791
+      }
+    ],
+    "classicStyle": {
+      "moves": 10030,
+      "fromRepertoire": 232,
+      "networkTop1": 0.906,
+      "networkTop3": 0.994,
+      "engineFallback": 0,
+      "slips": 0
+    },
+    "boss": {
+      "level": 0,
+      "vsJosh2": {
+        "elo": 500,
+        "lo": 431,
+        "hi": 608,
+        "games": 160,
+        "score": 0.947
+      },
+      "vsClassicDerived": {
+        "elo": 717,
+        "lo": 619,
+        "hi": 815
+      },
+      "style": {
+        "moves": 4924,
+        "fromRepertoire": 85,
+        "networkTop1": 0.677,
+        "networkTop3": 0.935,
+        "engineFallback": 0,
+        "slips": 0.001
+      }
+    },
+    "bossTrials": [
+      {
+        "level": 0,
+        "config": {},
+        "vsJosh2": {
+          "elo": 500,
+          "lo": 431,
+          "hi": 608,
+          "games": 160,
+          "score": 0.947
+        },
+        "style": {
+          "moves": 4924,
+          "fromRepertoire": 85,
+          "networkTop1": 0.677,
+          "networkTop3": 0.935,
+          "engineFallback": 0,
+          "slips": 0.001
+        }
+      }
+    ],
+    "minutes": 40.6
+  }
+}

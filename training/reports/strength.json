@@ -1,0 +1,79 @@
+{
+  "positions": 1200,
+  "depth": 10,
+  "thresholds": {
+    "blunder": 0.15,
+    "inaccuracy": 0.05
+  },
+  "note": "Loss = drop in Stockfish win probability vs the best move found (0..1). Positions: Josh test-split games, >=10 s on clock.",
+  "josh": {
+    "meanLoss": 0.03879896409838127,
+    "se": 0.002158934201196772,
+    "blunderRate": 0.055,
+    "inaccuracyRate": 0.215
+  },
+  "classicByTemperature": {
+    "1": {
+      "meanLoss": 0.0536806879284824,
+      "se": 0.002002240761754191,
+      "blunderRate": 0.09220171732285283,
+      "inaccuracyRate": 0.2777494512653343
+    },
+    "0.05": {
+      "meanLoss": 0.039595845171445467,
+      "se": 0.0022294156669216527,
+      "blunderRate": 0.056875013671768775,
+      "inaccuracyRate": 0.21729150175583697
+    },
+    "0.2": {
+      "meanLoss": 0.0404180430815621,
+      "se": 0.0021443443293576963,
+      "blunderRate": 0.0592482226801877,
+      "inaccuracyRate": 0.2200115926336385
+    },
+    "0.35": {
+      "meanLoss": 0.0418309418232162,
+      "se": 0.0020888226296264683,
+      "blunderRate": 0.06354519887007057,
+      "inaccuracyRate": 0.22600660196366537
+    },
+    "0.5": {
+      "meanLoss": 0.043829491172322876,
+      "se": 0.0020420061270816827,
+      "blunderRate": 0.06884962909034753,
+      "inaccuracyRate": 0.23480019813966468
+    },
+    "0.65": {
+      "meanLoss": 0.04636401864858465,
+      "se": 0.0020106287612398285,
+      "blunderRate": 0.07506432642339188,
+      "inaccuracyRate": 0.24600908991680873
+    },
+    "0.8": {
+      "meanLoss": 0.0493297130324861,
+      "se": 0.001996094793660886,
+      "blunderRate": 0.08207630587952193,
+      "inaccuracyRate": 0.2589839176119988
+    },
+    "1.12": {
+      "meanLoss": 0.05635456717822979,
+      "se": 0.00201887192447913,
+      "blunderRate": 0.09839613773300739,
+      "inaccuracyRate": 0.28915613073177293
+    }
+  },
+  "modes": {
+    "josh2": {
+      "meanLoss": 0.027365521988279986,
+      "se": 0.0016596047160980405,
+      "blunderRate": 0.018333333333333333
+    },
+    "boss": {
+      "meanLoss": 0.011330649456773872,
+      "se": 0.0005048888236294052,
+      "blunderRate": 0.0008333333333333334
+    }
+  },
+  "matchRule": "highest temperature within 1 SE of Josh mean loss (no exact crossing)",
+  "matchedClassicTemperature": 0.2
+}
