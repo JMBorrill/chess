@@ -84,7 +84,7 @@ async function boot() {
   else sub('josh2', 'uncalibrated');
   if (rep?.boss) sub('boss', `≈${signed(rep.boss.vsClassicDerived.elo)} measured`);
   if (prof.rating) {
-    $('rating-note').textContent = `Classic Josh is trained on ${prof.games} of ${prof.player}'s games (${prof.ratingSource ?? 'rating'}: ${prof.rating}). Mode gaps are relative bot-vs-bot Elo, not site ratings.`;
+    $('rating-note').textContent = `Trained on ${prof.games} of ${prof.player}'s Chess.com games (blitz rating ${prof.rating}). Mode gaps are bot-vs-bot Elo measured against Classic Josh, not site ratings.`;
   }
 
   const player = new JoshPlayer(
@@ -127,6 +127,14 @@ function startUi(player: JoshPlayer) {
   let mode: ModeId = loadMode();
   let thinkingToken = 0;
   let lastDecision: Decision | null = null;
+  let lastFen = '';
+  const san = (uci: string) => {
+    try {
+      return new Chess(lastFen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san;
+    } catch {
+      return uci;
+    }
+  };
 
   const cg: Api = Chessground($('board'), {
     orientation: humanColor,
@@ -226,6 +234,7 @@ function startUi(player: JoshPlayer) {
       const elapsed = performance.now() - started;
       if (elapsed < 350) await new Promise((r) => setTimeout(r, 350 - elapsed));
       if (token !== thinkingToken) return; // game was reset/undone meanwhile
+      lastFen = chess.fen();
       const m = decision.move;
       chess.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
       lastDecision = decision;
@@ -244,7 +253,7 @@ function startUi(player: JoshPlayer) {
     const reasonText: Record<Decision['reason'], string> = {
       'only-move': 'Only legal move.',
       book: 'From your opening repertoire.',
-      policy: 'Sampled straight from your personal network.',
+      policy: 'Played on intuition from your personal network (no engine check on this move).',
       hybrid: d.slip
         ? 'Your style, engine-checked — and allowed a small human slip this move.'
         : 'Your style, engine-checked.',
@@ -256,10 +265,10 @@ function startUi(player: JoshPlayer) {
         const cls = c.move === d.move ? 'chosen' : c.rejected ? 'rejected' : '';
         const loss = c.loss === undefined ? '' : `${(c.loss * 100).toFixed(1)}%`;
         const why = c.rejected ?? (c.chance !== undefined ? `${Math.round(c.chance * 100)}% pick` : '');
-        return `<tr class="${cls}"><td>${c.move}</td><td>${Math.round(c.policy * 100)}%</td><td>${loss}</td><td>${why}</td></tr>`;
+        return `<tr class="${cls}"><td>${san(c.move)}</td><td>${Math.round(c.policy * 100)}%</td><td>${loss}</td><td>${why}</td></tr>`;
       })
       .join('');
-    body.innerHTML = `<p>${reasonText[d.reason]}${d.engineBest ? ` Engine's choice: <code>${d.engineBest}</code>.` : ''}</p>
+    body.innerHTML = `<p>${reasonText[d.reason]}${d.engineBest ? ` Engine's choice: <strong>${san(d.engineBest)}</strong>.` : ''}</p>
       <table><thead><tr><th>Move</th><th>You'd play</th><th>Win% lost</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <p class="muted small">Predictor: ${d.policySource} · network ${Math.round(d.timings.policyMs)} ms · engine ${Math.round(d.timings.engineMs)} ms</p>`;
   }

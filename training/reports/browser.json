@@ -1,0 +1,120 @@
+{
+  "dist": {
+    "assets/index-BRaS6Dmh.js": {
+      "bytes": 83182,
+      "gzip": 29502
+    },
+    "assets/index-_RlbKwjJ.css": {
+      "bytes": 19621,
+      "gzip": 5586
+    },
+    "assets/ort-wasm-simd-threaded-CxTQ5xH-.wasm": {
+      "bytes": 11905541,
+      "gzip": 3101986
+    },
+    "assets/policy.worker-Dseq0DDB.js": {
+      "bytes": 107122,
+      "gzip": 36602
+    },
+    "engine/stockfish.js": {
+      "bytes": 21429,
+      "gzip": 8234
+    },
+    "engine/stockfish.wasm": {
+      "bytes": 7295411,
+      "gzip": 5614117
+    },
+    "index.html": {
+      "bytes": 2270,
+      "gzip": 931
+    },
+    "models/calibration.json": {
+      "bytes": 2756,
+      "gzip": 933
+    },
+    "models/josh-policy.onnx": {
+      "bytes": 1838759,
+      "gzip": 1701989
+    },
+    "models/profile.json": {
+      "bytes": 84474,
+      "gzip": 12351
+    }
+  },
+  "generated": "2026-11-28T08:14:18.239Z",
+  "note": "Chromium only; mobile = Pixel 7 emulation with 4x CPU throttling",
+  "profiles": {
+    "desktop": {
+      "predictor": "model",
+      "timeToReadyMs": 520,
+      "modes": {
+        "classic": {
+          "medianMs": 6,
+          "maxMs": 8,
+          "medianPolicyMs": 3.1
+        },
+        "josh2": {
+          "medianMs": 337,
+          "maxMs": 341,
+          "medianPolicyMs": 5
+        },
+        "boss": {
+          "medianMs": 983,
+          "maxMs": 984,
+          "medianPolicyMs": 5
+        }
+      },
+      "rendererRssMb": 316,
+      "downloadBytes": {
+        "": 2270,
+        "index-_RlbKwjJ.css": 19621,
+        "index-BRaS6Dmh.js": 83182,
+        "stockfish.js": 21429,
+        "stockfish.wasm": 7295411,
+        "calibration.json": 2756,
+        "profile.json": 84474,
+        "policy.worker-Dseq0DDB.js": 107122,
+        "josh-policy.onnx": 1838759,
+        "ort-wasm-simd-threaded-CxTQ5xH-.wasm": 11905541
+      },
+      "uiBoardRendered": true,
+      "pageErrors": []
+    },
+    "mobile": {
+      "predictor": "model",
+      "timeToReadyMs": 919,
+      "modes": {
+        "classic": {
+          "medianMs": 20,
+          "maxMs": 30,
+          "medianPolicyMs": 5.6
+        },
+        "josh2": {
+          "medianMs": 346,
+          "maxMs": 360,
+          "medianPolicyMs": 6.8
+        },
+        "boss": {
+          "medianMs": 989,
+          "maxMs": 995,
+          "medianPolicyMs": 4.7
+        }
+      },
+      "rendererRssMb": 313,
+      "downloadBytes": {
+        "index-_RlbKwjJ.css": 19621,
+        "": 2270,
+        "index-BRaS6Dmh.js": 83182,
+        "stockfish.js": 21429,
+        "stockfish.wasm": 7295411,
+        "calibration.json": 2756,
+        "profile.json": 84474,
+        "policy.worker-Dseq0DDB.js": 107122,
+        "josh-policy.onnx": 1838759,
+        "ort-wasm-simd-threaded-CxTQ5xH-.wasm": 11905541
+      },
+      "uiBoardRendered": true,
+      "pageErrors": []
+    }
+  }
+}

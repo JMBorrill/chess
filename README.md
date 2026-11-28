@@ -7,8 +7,23 @@ Web Workers.
 | Mode | What it is |
 | --- | --- |
 | **Classic Josh** | Josh's personal network on its own: his repertoire, then moves sampled from his predicted move distribution. No engine help, so it makes his real mistakes too. |
-| **Josh 2.0** (default) | Josh's network proposes, Stockfish checks. Blunders and needless material losses are filtered out, and his style picks among what's left. Target: **+200–300 Elo over Classic**, *measured* by `npm run calibrate`. |
+| **Josh 2.0** (default) | Josh's network proposes and Stockfish checks, on 67.5% of moves; the rest are played on intuition. Blunders and needless material losses are filtered out, and his style picks among what's left. Target +200–300 Elo over Classic, **measured +216 (95% CI +178…+261)**. |
 | **Final Boss** | Engine top moves are always candidates, the filters are strict and the search is deeper. Style only breaks ties between strong moves. |
+
+## Current model and results
+
+These come from an automated run on Josh's 1,642 Chess.com games (`fearandloathing64`), pretrained on 100,000 rating-matched Lichess games. Full details: [training/reports/RESULTS.md](training/reports/RESULTS.md).
+
+- **Personal network.** It predicts Josh's exact move 56.4% of the time (top-5: 89.5%) on his most recent, held-out week of games. That's up from 49.7% for the generic rating-matched model. Size: 1.84 MB ONNX, ~5 ms per position in the browser.
+- **Classic Josh matches Josh's real move quality** on his own positions: 4.04% vs 3.88% average win probability lost per move, and 5.9% vs 5.5% blunders.
+- **Relative strength from benchmark games.**
+
+  | Matchup | Gap | 95% CI |
+  |---|---|---|
+  | Josh 2.0 vs Classic | +216 Elo | +178…+261 |
+  | Final Boss vs Josh 2.0 | +500 Elo | +431…+608 |
+
+  These are bot-vs-bot gaps measured against the model of Josh, not Chess.com or Lichess ratings.
 
 ## Quick start
 
@@ -19,9 +34,11 @@ npm test
 npm run build      # static site in dist/, host it anywhere
 ```
 
-Until a personal model is trained the app still works. It falls back to a
-generic style prior, the badge says **"no personal model"**, and Classic Josh
-is only an approximation. See [training/README.md](training/README.md).
+The trained model, profile and calibration are committed in `public/models/`.
+Without them, the app falls back to a generic style prior and the badge says
+**"no personal model"**. To rebuild everything from scratch, run
+`training/pipeline.sh` (see [training/README.md](training/README.md)). To ship
+the site, see [DEPLOY.md](DEPLOY.md) (`npm run package`).
 
 ## How a move is chosen
 
@@ -61,12 +78,14 @@ npm run calibrate -- --games 160 --jobs 4
 ```
 
 This plays paired-opening benchmark games, Josh 2.0 vs Classic Josh, using the
-same Stockfish build, the same code and the mobile time scale (0.7). Josh 2.0's
-filter settings sit on one monotone "assistance" knob, and the script bisects
-it until the measured gap, with a 95% CI, lands in 200–300. Final Boss is then
-measured against Classic. The result goes to `public/models/calibration.json`,
-which the app loads and shows under the board. Re-run it after every
-retrain.
+same Stockfish build, the same code and the mobile time scale (0.7). It
+bisects Josh 2.0's `assistRate` (the fraction of moves that get the engine
+check) until the measured gap lands in 200–300, then confirms the result with
+an independent match. Next it measures Final Boss against Josh 2.0 and
+escalates Boss's level if Boss isn't clearly stronger. Before any of this,
+`npm run strength` sets Classic's sampling temperature so its per-move quality
+matches Josh's real moves. The results go to `public/models/calibration.json`,
+which the app loads and shows on the mode buttons.
 
 Other tools:
 
