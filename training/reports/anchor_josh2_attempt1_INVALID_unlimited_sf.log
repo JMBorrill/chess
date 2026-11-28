@@ -1,0 +1,11 @@
+
+> josh-chess@0.1.0 anchor
+> tsx bench/anchor.ts --mode josh2 --ladder skill3,1320,1500,1700 --jobs 4
+
+josh2 vs Stockfish skill3 (no official Elo): -759 Elo [95% CI -1200 … -568] over 40 games (score 1.3%)
+josh2 vs sf:1320: -1200 Elo [95% CI -1200 … -1200] over 40 games (score 0.0%)  => performance ~120
+josh2 vs sf:1500: -1200 Elo [95% CI -1200 … -1200] over 40 games (score 0.0%)  => performance ~300
+josh2 vs sf:1700: -1200 Elo [95% CI -1200 … -1200] over 40 games (score 0.0%)  => performance ~500
+
+josh2 performance rating (SF scale): ~NaN
+profile rating for Josh: 1579 (chess.com blitz (median of last 50 games))

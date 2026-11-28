@@ -24,3 +24,24 @@ describe('uci', () => {
     expect(parseInfo('info string NNUE evaluation')).toBeNull();
   });
 });
+
+describe('UciEngine.bestMove', () => {
+  it('returns the engine-chosen bestmove, not the strongest multipv line (strength-limited play)', async () => {
+    const { UciEngine } = await import('../src/engine/uci');
+    let emit: (l: string) => void = () => {};
+    const send = (cmd: string) => {
+      setTimeout(() => {
+        if (cmd === 'uci') emit('uciok');
+        else if (cmd === 'isready') emit('readyok');
+        else if (cmd.startsWith('go')) {
+          emit('info depth 8 multipv 1 score cp 50 pv e2e4 e7e5');
+          emit('bestmove a2a3'); // skill-weakened choice
+        }
+      }, 0);
+    };
+    const e = new UciEngine(send, (cb) => (emit = cb));
+    const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    expect(await e.bestMove(fen, { movetime: 10 })).toBe('a2a3');
+    expect((await e.analyse(fen, { multipv: 1, movetime: 10 }))[0].move).toBe('e2e4');
+  });
+});

@@ -1,0 +1,7 @@
+
+> josh-chess@0.1.0 anchor
+> tsx bench/anchor.ts --mode boss --ladder 1500,1700,1900,2100,2400 --jobs 4
+
+boss vs sf:1500: +0 Elo [95% CI -64 … +64] over 40 games (score 50.0%)  => performance ~1500
+boss vs sf:1700: +0 Elo [95% CI -60 … +60] over 40 games (score 50.0%)  => performance ~1700
+boss vs sf:1900: +0 Elo [95% CI -64 … +64] over 40 games (score 50.0%)  => performance ~1900

@@ -95,8 +95,7 @@ export async function makePlayer(
       name: spec,
       stats: emptyStats(),
       async move(chess) {
-        const [line] = await engine.analyse(chess.fen(), { multipv: 1, depth });
-        return line.move;
+        return engine.bestMove(chess.fen(), { depth });
       },
       newGame: () => engine.newGame(),
       close: () => engine.quit(),
@@ -111,8 +110,7 @@ export async function makePlayer(
       name: spec,
       stats: emptyStats(),
       async move(chess) {
-        const [line] = await engine.analyse(chess.fen(), { multipv: 1, movetime: 100 });
-        return line.move;
+        return engine.bestMove(chess.fen(), { movetime: 100 });
       },
       newGame: () => engine.newGame(),
       close: () => engine.quit(),
@@ -125,8 +123,7 @@ export async function makePlayer(
       name: spec,
       stats: emptyStats(),
       async move(chess) {
-        const [line] = await engine.analyse(chess.fen(), { multipv: 1, movetime: 100 });
-        return line.move;
+        return engine.bestMove(chess.fen(), { movetime: 100 });
       },
       newGame: () => engine.newGame(),
       close: () => engine.quit(),

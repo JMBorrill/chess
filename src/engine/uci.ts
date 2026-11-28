@@ -78,9 +78,22 @@ export class UciEngine implements EngineProvider {
   }
 
   analyse(fen: string, opts: AnalyseOptions): Promise<EngineLine[]> {
+    return this.search(fen, opts).then((r) => r.lines);
+  }
+
+  /**
+   * The move the engine actually chose. With UCI_LimitStrength / Skill Level
+   * this deliberately differs from lines[0] (the strongest line it saw), so
+   * strength-limited opponents must use this, never analyse()[0].
+   */
+  bestMove(fen: string, opts: Omit<AnalyseOptions, 'multipv'>): Promise<string> {
+    return this.search(fen, { ...opts, multipv: 1 }).then((r) => r.bestmove);
+  }
+
+  private search(fen: string, opts: AnalyseOptions): Promise<{ lines: EngineLine[]; bestmove: string }> {
     return this.run(
       () =>
-        new Promise<EngineLine[]>((resolve) => {
+        new Promise<{ lines: EngineLine[]; bestmove: string }>((resolve) => {
           const slots = new Map<number, EngineLine>();
           let bestmove: string | undefined;
           this.onLine = (l) => {
@@ -96,7 +109,7 @@ export class UciEngine implements EngineProvider {
               if (lines.length === 0 && bestmove && bestmove !== '(none)') {
                 lines.push({ move: bestmove, score: { cp: 0 }, depth: 0, pv: [bestmove] });
               }
-              resolve(dedupe(lines));
+              resolve({ lines: dedupe(lines), bestmove: bestmove ?? '(none)' });
             }
           };
           this.send(`setoption name MultiPV value ${Math.max(1, opts.multipv)}`);
