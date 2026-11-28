@@ -14,7 +14,9 @@
     "bench": "tsx bench/match.ts",
     "calibrate": "tsx bench/calibrate.ts",
     "anchor": "tsx bench/anchor.ts",
-    "strength": "tsx bench/strength.ts"
+    "strength": "tsx bench/strength.ts",
+    "package": "bash scripts/package.sh",
+    "bench:browser": "node scripts/browser-bench.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
