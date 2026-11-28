@@ -11,9 +11,21 @@ import pathlib
 
 import torch
 
-from train import Positions, evaluate, load_net
+import torch.nn.functional as F
+
+from train import Positions, evaluate, load_net, masked
 
 import numpy as np
+
+
+@torch.no_grad()
+def per_position_nll(net, d: Positions) -> np.ndarray:
+    net.eval()
+    out = []
+    for i in range(0, len(d), 1024):
+        x, y, m = d.batch(np.arange(i, min(i + 1024, len(d))))
+        out.append(F.cross_entropy(masked(net(x), m), y, reduction="none").numpy())
+    return np.concatenate(out)
 
 
 def random_baseline(d: Positions) -> dict:
@@ -35,9 +47,11 @@ def main() -> None:
     test = Positions(pathlib.Path(a.data) / "test.npz")
 
     rows = {}
+    nll_cache: dict[str, np.ndarray] = {}
     for path in sorted(glob.glob(a.candidates)) + [b for b in a.baselines if pathlib.Path(b).exists()]:
         name = pathlib.Path(path).name.replace(".best.pt", "")
         net = load_net(path, cpu)
+        nll_cache[name] = per_position_nll(net, val)
         rows[name] = {
             "path": path,
             "kind": "finetuned" if name.startswith("ft_") else ("pretrained-only" if name.startswith("pre_") else "josh-only"),
@@ -51,11 +65,25 @@ def main() -> None:
     rows["random_legal"] = {"kind": "baseline", "val": random_baseline(val), "test": random_baseline(test)}
 
     fts = {k: v for k, v in rows.items() if v["kind"] == "finetuned"}
-    best = min(fts, key=lambda k: fts[k]["val"]["loss"])
+    # One-standard-error rule on VALIDATION data only: among fine-tuned models
+    # whose val loss is within one paired standard error of the best, take
+    # the smallest (faster and lighter on phones for statistically equal fit).
+    lowest = min(fts, key=lambda k: fts[k]["val"]["loss"])
+    eligible = []
+    for k in fts:
+        diff = nll_cache[k] - nll_cache[lowest]
+        se = float(diff.std(ddof=1) / np.sqrt(len(diff))) if k != lowest else 0.0
+        fts[k]["val_vs_lowest"] = {"mean_diff": float(diff.mean()), "se": se}
+        if diff.mean() <= se:
+            eligible.append(k)
+    best = min(eligible, key=lambda k: (fts[k]["params"], fts[k]["val"]["loss"]))
+    print(f"lowest val loss: {lowest}; within 1 SE: {eligible}; chosen (fewest params): {best}")
     pre = "pre_" + best.split("_")[1]
     report = {
         "selected": best,
-        "selected_by": "lowest Josh validation loss",
+        "selected_by": "one-standard-error rule on Josh validation loss (smallest model within 1 paired SE of the lowest)",
+        "lowest_val_loss_model": lowest,
+        "within_one_se": eligible,
         "test": rows[best]["test"],
         "improvement_over_pretrained_base": {
             k: rows[best]["test"][k] - rows[pre]["test"][k] for k in ("top1", "top5", "loss")
