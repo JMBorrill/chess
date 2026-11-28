@@ -234,10 +234,14 @@ async function main() {
       }),
     ),
   };
-  // Temperature whose expected mean loss matches Josh's (linear interpolation).
-  const curve = temps.map((t) => [t, (report.classicByTemperature as Record<string, { meanLoss: number }>)[t].meanLoss] as const)
-    .sort((a, b) => a[0] - b[0]);
+  // Temperature whose expected mean loss matches Josh's. If Josh is at least
+  // as accurate as the network's near-argmax play, no temperature crosses his
+  // loss; then take the HIGHEST temperature still within one standard error
+  // of his mean loss (most variety at statistically equal strength).
+  const byT = report.classicByTemperature as Record<string, { meanLoss: number }>;
+  const curve = temps.map((t) => [t, byT[t].meanLoss] as const).sort((a, b) => a[0] - b[0]);
   let match: number | null = null;
+  let matchRule = 'interpolated crossing of Josh mean loss';
   for (let i = 0; i + 1 < curve.length; i++) {
     const [t0, l0] = curve[i];
     const [t1, l1] = curve[i + 1];
@@ -246,6 +250,17 @@ async function main() {
       break;
     }
   }
+  if (match === null) {
+    const within = curve.filter(([, l]) => Math.abs(l - josh.mean) <= josh.se);
+    if (within.length) {
+      match = within[within.length - 1][0];
+      matchRule = 'highest temperature within 1 SE of Josh mean loss (no exact crossing)';
+    } else {
+      match = curve.reduce((a, b) => (Math.abs(b[1] - josh.mean) < Math.abs(a[1] - josh.mean) ? b : a))[0];
+      matchRule = 'closest temperature (none within 1 SE)';
+    }
+  }
+  report.matchRule = matchRule;
   report.matchedClassicTemperature = match;
   writeFileSync(values.out!, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));

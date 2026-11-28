@@ -1,0 +1,68 @@
+{
+  "positions": 1200,
+  "depth": 10,
+  "thresholds": {
+    "blunder": 0.15,
+    "inaccuracy": 0.05
+  },
+  "note": "Loss = drop in Stockfish win probability vs the best move found (0..1). Positions: Josh test-split games, >=10 s on clock.",
+  "josh": {
+    "meanLoss": 0.038610220117387344,
+    "se": 0.0021580260452031884,
+    "blunderRate": 0.0575,
+    "inaccuracyRate": 0.21416666666666667
+  },
+  "classicByTemperature": {
+    "1": {
+      "meanLoss": 0.05369557218566891,
+      "se": 0.0020133912494087855,
+      "blunderRate": 0.09246495465607392,
+      "inaccuracyRate": 0.2766360430361889
+    },
+    "0.05": {
+      "meanLoss": 0.03964360179300451,
+      "se": 0.002250202217754006,
+      "blunderRate": 0.05928067141761653,
+      "inaccuracyRate": 0.2131187683330482
+    },
+    "0.2": {
+      "meanLoss": 0.04041099269135781,
+      "se": 0.0021624312468815536,
+      "blunderRate": 0.0608138175159151,
+      "inaccuracyRate": 0.21645416832780137
+    },
+    "0.35": {
+      "meanLoss": 0.04179420487750934,
+      "se": 0.0021054911973234724,
+      "blunderRate": 0.0644808463315468,
+      "inaccuracyRate": 0.22296263827228965
+    },
+    "0.5": {
+      "meanLoss": 0.04379242224222508,
+      "se": 0.0020567651430493258,
+      "blunderRate": 0.06941606351829939,
+      "inaccuracyRate": 0.23223813362690837
+    },
+    "0.65": {
+      "meanLoss": 0.04633838360512395,
+      "se": 0.0020236772581195776,
+      "blunderRate": 0.07540911264023707,
+      "inaccuracyRate": 0.24395432512101947
+    },
+    "0.8": {
+      "meanLoss": 0.04931979160294227,
+      "se": 0.002007981124559568,
+      "blunderRate": 0.08232183625318713,
+      "inaccuracyRate": 0.2573961177006583
+    },
+    "1.12": {
+      "meanLoss": 0.05638543549944387,
+      "se": 0.0020299273274970568,
+      "blunderRate": 0.09872082964893611,
+      "inaccuracyRate": 0.2882398257251649
+    }
+  },
+  "modes": {},
+  "matchRule": "highest temperature within 1 SE of Josh mean loss (no exact crossing)",
+  "matchedClassicTemperature": 0.2
+}
