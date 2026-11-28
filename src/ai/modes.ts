@@ -77,7 +77,7 @@ export const MODES: Record<ModeId, ModeConfig> = {
   josh2: {
     id: 'josh2',
     label: 'Josh 2.0',
-    blurb: 'Your style, ~200-300 Elo stronger: blunders and needless material losses filtered out.',
+    blurb: 'Your style with blunders and needless material losses filtered out. Tuned by benchmark games to sit 200–300 Elo above Classic.',
     useBook: true,
     bookMaxLoss: 0.08,
     useEngine: true,

@@ -12,7 +12,12 @@ import { parseArgs } from 'node:util';
 import { Chess } from 'chess.js';
 import { eloFromTally, fmtElo, type Tally } from './elo';
 import { OPENINGS } from './openings';
-import { makePlayer } from './players';
+import { addStats, emptyStats, makePlayer, type StyleStats } from './players';
+
+export function fmtStyle(s: StyleStats): string {
+  const pct = (x: number) => `${((100 * x) / Math.max(1, s.decided)).toFixed(1)}%`;
+  return `${s.moves} moves, ${s.book} from repertoire; of ${s.decided} decided: network #1 ${pct(s.top1)}, network top-3 ${pct(s.top3)}, engine fallback ${pct(s.engineFallback)}, slips ${pct(s.slips)}`;
+}
 
 export interface MatchOptions {
   a: string;
@@ -35,14 +40,16 @@ function materialBalance(chess: Chess): number {
   return s;
 }
 
-interface ShardResult extends Tally {
+export interface ShardResult extends Tally {
   pgns: string[];
+  statsA: StyleStats;
+  statsB: StyleStats;
 }
 
 async function playShard(o: MatchOptions, shard: number, shards: number): Promise<ShardResult> {
   const pa = await makePlayer(o.a, { seed: o.seed * 1000 + shard, timeScale: o.timeScale, useCalibration: o.useCalibration });
   const pb = await makePlayer(o.b, { seed: o.seed * 1000 + shard + 500, timeScale: o.timeScale, useCalibration: o.useCalibration });
-  const res: ShardResult = { wins: 0, draws: 0, losses: 0, pgns: [] };
+  const res: ShardResult = { wins: 0, draws: 0, losses: 0, pgns: [], statsA: pa.stats, statsB: pb.stats };
 
   for (let g = shard; g < o.games; g += shards) {
     const opening = OPENINGS[Math.floor(g / 2) % OPENINGS.length];
@@ -114,8 +121,10 @@ export async function runMatch(o: MatchOptions): Promise<ShardResult> {
       draws: acc.draws + p.draws,
       losses: acc.losses + p.losses,
       pgns: [...acc.pgns, ...p.pgns],
+      statsA: addStats(acc.statsA, p.statsA),
+      statsB: addStats(acc.statsB, p.statsB),
     }),
-    { wins: 0, draws: 0, losses: 0, pgns: [] as string[] },
+    { wins: 0, draws: 0, losses: 0, pgns: [] as string[], statsA: emptyStats(), statsB: emptyStats() },
   );
 }
 
@@ -158,6 +167,8 @@ async function cli() {
   const r = await runMatch(o);
   console.log(`${o.a} vs ${o.b}: +${r.wins} =${r.draws} -${r.losses}`);
   console.log(fmtElo(eloFromTally(r)));
+  console.log(`style A: ${fmtStyle(r.statsA)}`);
+  console.log(`style B: ${fmtStyle(r.statsB)}`);
   if (values.pgn) {
     const { writeFileSync } = await import('node:fs');
     writeFileSync(values.pgn, r.pgns.join('\n\n') + '\n');

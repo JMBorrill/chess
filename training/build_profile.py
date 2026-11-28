@@ -23,6 +23,7 @@ def main() -> None:
     ap.add_argument("--display-name", default="Josh")
     ap.add_argument("--book-plies", type=int, default=16, help="repertoire depth in plies (both sides)")
     ap.add_argument("--min-book-count", type=int, default=2)
+    ap.add_argument("--time-class", default=None, help="headline rating from this TimeClass (e.g. blitz)")
     ap.add_argument("--out", default="../public/models/profile.json")
     a = ap.parse_args()
     names = {n.lower() for n in a.player}
@@ -34,6 +35,7 @@ def main() -> None:
     early_queen = 0
     games = 0
     ratings: list[tuple[str, int]] = []
+    by_class: dict[str, list[tuple[str, int]]] = defaultdict(list)
 
     for g in iter_games(a.pgn):
         if not is_standard(g):
@@ -44,7 +46,11 @@ def main() -> None:
         games += 1
         elo = g.headers.get("WhiteElo" if color == chess.WHITE else "BlackElo", "")
         if elo.isdigit():
-            ratings.append((g.headers.get("UTCDate", g.headers.get("Date", "")), int(elo)))
+            when = g.headers.get("UTCDate", g.headers.get("Date", "")) + g.headers.get("UTCTime", "")
+            tclass = g.headers.get("TimeClass", "")
+            by_class[tclass].append((when, int(elo)))
+            if a.time_class is None or tclass == a.time_class:
+                ratings.append((when, int(elo)))
 
         board = g.board()
         own_moves = 0
@@ -91,6 +97,11 @@ def main() -> None:
         "player": a.display_name,
         "games": games,
         "rating": int(statistics.median(recent)) if recent else None,
+        "ratingSource": f"chess.com {a.time_class or 'all'} (median of last 50 games)",
+        "ratingsByTimeClass": {
+            k: {"games": len(v), "recentMedian": int(statistics.median([r for _, r in sorted(v)[-50:]]))}
+            for k, v in by_class.items() if k
+        },
         "bookMaxPly": a.book_plies,
         "repertoire": repertoire,
         "style": {

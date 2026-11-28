@@ -10,6 +10,8 @@
  * engines at longer time controls, not against lichess/chess.com humans,
  * so treat the result as an approximate anchor, not a rating.
  */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { eloFromTally, fmtElo } from './elo';
 import { runMatch } from './match';
@@ -25,6 +27,7 @@ async function main() {
       'time-scale': { type: 'string', default: '0.7' },
     },
   });
+  const rungs: unknown[] = [];
   const estimates: number[] = [];
   const weights: number[] = [];
   for (const elo of values.ladder!.split(',').map(Number)) {
@@ -41,6 +44,7 @@ async function main() {
     });
     const est = eloFromTally(r);
     console.log(`${values.mode} vs sf:${elo}: ${fmtElo(est)}  => performance ~${Math.round(elo + est.elo)}`);
+    rungs.push({ sf: elo, wins: r.wins, draws: r.draws, losses: r.losses, elo: Math.round(est.elo), lo: Math.round(est.lo), hi: Math.round(est.hi) });
     // weight by information: results near 50% say the most
     if (est.score > 0.03 && est.score < 0.97) {
       estimates.push(elo + est.elo);
@@ -51,7 +55,25 @@ async function main() {
   const perf = total ? estimates.reduce((a, e, i) => a + e * weights[i], 0) / total : NaN;
   const profile = loadProfile();
   console.log(`\n${values.mode} performance rating (SF scale): ~${Math.round(perf)}`);
-  if (profile.rating) console.log(`profile rating for ${profile.player}: ${profile.rating}`);
+  if (profile.rating) console.log(`profile rating for ${profile.player}: ${profile.rating} (${profile.ratingSource ?? ''})`);
+  // weighted SE of the performance estimate (approximate, from rung CIs)
+  const dir = join(import.meta.dirname, '..', 'training', 'reports');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, `anchor_${values.mode}.json`),
+    JSON.stringify(
+      {
+        mode: values.mode,
+        scale: 'Stockfish 18 lite UCI_Elo at 100 ms/move (NOT a chess.com or lichess rating)',
+        performance: Math.round(perf),
+        rungs,
+        profileRating: profile.rating ?? null,
+        profileRatingSource: profile.ratingSource ?? null,
+      },
+      null,
+      2,
+    ) + '\n',
+  );
   process.exit(0);
 }
 

@@ -29,10 +29,18 @@ async function fetchJson<T>(url: string): Promise<T | null> {
   }
 }
 
+type EloRange = { elo: number; lo: number; hi: number; games: number };
 interface CalibrationFile {
   modes: ModeOverrides;
-  report?: { generated: string; summary: string };
+  report?: {
+    generated: string;
+    summary: string;
+    josh2?: EloRange;
+    boss?: { vsJosh2: EloRange; vsClassicDerived: { elo: number; lo: number; hi: number } } | null;
+  };
 }
+
+const signed = (x: number) => (x >= 0 ? '+' : '') + Math.round(x);
 
 function loadMode(): ModeId {
   try {
@@ -63,9 +71,21 @@ async function boot() {
       ? `Personal network trained on ${prof.games} games`
       : 'Train a model (see training/README.md). Until then a generic style prior is used and Classic Josh is only an approximation.';
 
-  $('calibration').textContent = calibration?.report
-    ? `Calibrated ${calibration.report.generated}: ${calibration.report.summary}`
+  const rep = calibration?.report;
+  $('calibration').textContent = rep
+    ? `Calibrated ${rep.generated} from benchmark games: ${rep.summary}`
     : 'Mode strengths are uncalibrated defaults — run `npm run calibrate` after training.';
+  // Show measured (not assumed) gaps on the mode buttons.
+  const sub = (mode: ModeId, text: string) => {
+    const el = document.querySelector(`[data-mode=${mode}] small`);
+    if (el) el.textContent = text;
+  };
+  if (rep?.josh2) sub('josh2', `${signed(rep.josh2.elo)} measured`);
+  else sub('josh2', 'uncalibrated');
+  if (rep?.boss) sub('boss', `≈${signed(rep.boss.vsClassicDerived.elo)} measured`);
+  if (prof.rating) {
+    $('rating-note').textContent = `Classic Josh is trained on ${prof.games} of ${prof.player}'s games (${prof.ratingSource ?? 'rating'}: ${prof.rating}). Mode gaps are relative bot-vs-bot Elo, not site ratings.`;
+  }
 
   const player = new JoshPlayer(
     policy,
@@ -77,8 +97,28 @@ async function boot() {
   );
 
   startUi(player);
+  if (new URLSearchParams(location.search).has('bench')) exposeBench(player, source);
   // Warm the engine so the first reply isn't slowed by WASM compilation.
   engine.newGame();
+}
+
+/**
+ * Benchmark hook (only with ?bench): lets scripts/browser-bench.mjs time the
+ * real decision path (workers, WASM, model) for each mode.
+ */
+function exposeBench(player: JoshPlayer, source: string) {
+  (window as unknown as Record<string, unknown>).__joshBench = {
+    source,
+    async run(mode: ModeId, fens: string[]) {
+      const out = [];
+      for (const fen of fens) {
+        const t = performance.now();
+        const d = await player.move(new Chess(fen), mode);
+        out.push({ ms: performance.now() - t, reason: d.reason, policyMs: d.timings.policyMs, engineMs: d.timings.engineMs });
+      }
+      return out;
+    },
+  };
 }
 
 function startUi(player: JoshPlayer) {

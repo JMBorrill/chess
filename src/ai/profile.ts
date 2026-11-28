@@ -25,6 +25,9 @@ export interface PlayerProfile {
   games: number;
   /** Player's estimated rating, used to label the modes and in benchmarks. */
   rating?: number;
+  /** Where `rating` comes from, e.g. "chess.com blitz (median of last 50 games)". */
+  ratingSource?: string;
+  ratingsByTimeClass?: Record<string, { games: number; recentMedian: number }>;
   /** positionKey -> move -> times played (only positions seen >= 2 times) */
   repertoire: Record<string, Record<Uci, number>>;
   /** repertoire is only consulted up to this ply */

@@ -13,8 +13,30 @@ import { createNodeEngine } from './nodeEngine';
 const require = createRequire(import.meta.url);
 const MODELS = join(import.meta.dirname, '..', 'public', 'models');
 
+/** How each mode's moves relate to Josh's network (style retention). */
+export interface StyleStats {
+  moves: number;
+  book: number;
+  /** non-book, non-forced moves: the denominator for the agreement rates */
+  decided: number;
+  /** chosen move was the network's #1 / within its top 3 */
+  top1: number;
+  top3: number;
+  engineFallback: number;
+  slips: number;
+}
+
+export const emptyStats = (): StyleStats => ({ moves: 0, book: 0, decided: 0, top1: 0, top3: 0, engineFallback: 0, slips: 0 });
+
+export function addStats(a: StyleStats, b: StyleStats): StyleStats {
+  const out = emptyStats();
+  for (const k of Object.keys(out) as (keyof StyleStats)[]) out[k] = a[k] + b[k];
+  return out;
+}
+
 export interface BenchPlayer {
   name: string;
+  stats: StyleStats;
   move(chess: Chess): Promise<Uci>;
   newGame(): Promise<void>;
   close(): void;
@@ -69,6 +91,7 @@ export async function makePlayer(
     const engine = await createNodeEngine({ UCI_LimitStrength: 'true', UCI_Elo: elo });
     return {
       name: spec,
+      stats: emptyStats(),
       async move(chess) {
         const [line] = await engine.analyse(chess.fen(), { multipv: 1, movetime: 100 });
         return line.move;
@@ -89,10 +112,24 @@ export async function makePlayer(
   const needsEngine = MODES[id].useEngine || !haveModel || adhoc?.useEngine;
   const engine = needsEngine ? await createNodeEngine() : undefined;
   const player = new JoshPlayer(policy, engine, profile, haveModel, overrides, opts.timeScale, mulberry32(opts.seed));
+  const stats = emptyStats();
   return {
     name: spec,
+    stats,
     async move(chess) {
-      return (await player.move(chess, id)).move;
+      const d = await player.move(chess, id);
+      stats.moves++;
+      if (d.reason === 'book') stats.book++;
+      else if (d.reason !== 'only-move') {
+        stats.decided++;
+        const ranked = [...d.candidates].sort((x, y) => y.policy - x.policy).map((c) => c.move);
+        const rank = ranked.indexOf(d.move);
+        if (rank === 0) stats.top1++;
+        if (rank >= 0 && rank < 3) stats.top3++;
+        if (d.reason === 'engine-fallback') stats.engineFallback++;
+        if (d.slip) stats.slips++;
+      }
+      return d.move;
     },
     newGame: async () => {
       await engine?.newGame();

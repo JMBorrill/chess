@@ -9,3 +9,5 @@ training/out/
 __pycache__/
 *.pyc
 .venv/
+training/state/
+training/logs/
