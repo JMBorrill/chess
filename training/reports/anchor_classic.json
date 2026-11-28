@@ -1,0 +1,46 @@
+{
+  "mode": "classic",
+  "scale": "Stockfish 18 lite UCI_Elo at 100 ms/move (NOT a chess.com or lichess rating)",
+  "performance": 1439,
+  "performanceNote": "weighted over rungs scoring 3-97%",
+  "rungs": [
+    {
+      "sf": 1320,
+      "wins": 19,
+      "draws": 1,
+      "losses": 20,
+      "elo": -9,
+      "lo": -119,
+      "hi": 100
+    },
+    {
+      "sf": 1500,
+      "wins": 15,
+      "draws": 2,
+      "losses": 23,
+      "elo": -70,
+      "lo": -189,
+      "hi": 33
+    },
+    {
+      "sf": 1700,
+      "wins": 8,
+      "draws": 3,
+      "losses": 29,
+      "elo": -203,
+      "lo": -359,
+      "hi": -98
+    },
+    {
+      "sf": 1900,
+      "wins": 5,
+      "draws": 3,
+      "losses": 32,
+      "elo": -285,
+      "lo": -490,
+      "hi": -174
+    }
+  ],
+  "profileRating": 1579,
+  "profileRatingSource": "chess.com blitz (median of last 50 games)"
+}
