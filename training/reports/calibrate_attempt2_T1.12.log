@@ -1,0 +1,101 @@
+
+> josh-chess@0.1.0 calibrate
+> tsx bench/calibrate.ts --games 160 --jobs 4
+
+policy temperature: 1.12
+[3.1 min] k=assistRate 0.350  josh2 - classic: +244 Elo [95% CI +184 … +320] over 160 games (score 80.3%)
+           josh2 style: 5143 moves, 91 from repertoire; of 5026 decided: network #1 60.6%, network top-3 88.7%, engine fallback 0.0%, slips 0.0%
+[6.0 min] confirm k=0.350: +306 Elo [95% CI +240 … +396] over 160 games (score 85.3%); pooled: +273 Elo [95% CI +228 … +328] over 320 games (score 82.8%)
+[26.6 min] boss level 0 - josh2: +720 Elo [95% CI +609 … +1067] over 160 games (score 98.4%)
+           boss style: 4012 moves, 74 from repertoire; of 3929 decided: network #1 59.2%, network top-3 85.6%, engine fallback 0.0%, slips 0.0%
+{
+  "generated": "2026-11-28",
+  "summary": "Josh 2.0 +273 Elo vs Classic (95% CI +228…+328, 320 games); Final Boss +720 vs Josh 2.0 (≈+993 vs Classic). Relative to the model of Josh, not human rating points.",
+  "disclaimer": "All Elo figures are relative between engine-driven bots in self-play at mobile time budgets. They are not chess.com/lichess ratings and need not transfer one-to-one to games against humans.",
+  "target": [
+    200,
+    300
+  ],
+  "timeScale": 0.7,
+  "policyTemperature": 1.12,
+  "josh2": {
+    "knob": 0.35,
+    "elo": 273,
+    "lo": 228,
+    "hi": 328,
+    "games": 320,
+    "score": 0.828,
+    "style": {
+      "moves": 5143,
+      "fromRepertoire": 91,
+      "networkTop1": 0.606,
+      "networkTop3": 0.887,
+      "engineFallback": 0,
+      "slips": 0
+    }
+  },
+  "josh2Search": [
+    {
+      "k": 0.35,
+      "elo": 244,
+      "lo": 184,
+      "hi": 320,
+      "games": 160,
+      "score": 0.803
+    }
+  ],
+  "classicStyle": {
+    "moves": 5147,
+    "fromRepertoire": 102,
+    "networkTop1": 0.542,
+    "networkTop3": 0.801,
+    "engineFallback": 0,
+    "slips": 0
+  },
+  "boss": {
+    "level": 0,
+    "vsJosh2": {
+      "elo": 720,
+      "lo": 609,
+      "hi": 1067,
+      "games": 160,
+      "score": 0.984
+    },
+    "vsClassicDerived": {
+      "elo": 993,
+      "lo": 759,
+      "hi": 1227
+    },
+    "style": {
+      "moves": 4012,
+      "fromRepertoire": 74,
+      "networkTop1": 0.592,
+      "networkTop3": 0.856,
+      "engineFallback": 0,
+      "slips": 0
+    }
+  },
+  "bossTrials": [
+    {
+      "level": 0,
+      "config": {},
+      "vsJosh2": {
+        "elo": 720,
+        "lo": 609,
+        "hi": 1067,
+        "games": 160,
+        "score": 0.984
+      },
+      "style": {
+        "moves": 4012,
+        "fromRepertoire": 74,
+        "networkTop1": 0.592,
+        "networkTop3": 0.856,
+        "engineFallback": 0,
+        "slips": 0
+      }
+    }
+  ],
+  "minutes": 26.6
+}
+wrote public/models/calibration.json

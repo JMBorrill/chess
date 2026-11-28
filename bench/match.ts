@@ -8,6 +8,10 @@
  * swapped. Prints the Elo difference (A - B) with a 95% CI.
  */
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { Chess } from 'chess.js';
 import { eloFromTally, fmtElo, type Tally } from './elo';
@@ -95,6 +99,11 @@ async function playShard(o: MatchOptions, shard: number, shards: number): Promis
   return res;
 }
 
+function outFile(o: MatchOptions, shard: number): string {
+  const tag = createHash('sha1').update(JSON.stringify(o)).digest('hex').slice(0, 12);
+  return join(tmpdir(), `josh-match-${tag}-${shard}.json`);
+}
+
 /** Runs the match, fanning out to `jobs` child processes (one engine per core). */
 export async function runMatch(o: MatchOptions): Promise<ShardResult> {
   if (o.jobs <= 1) return playShard(o, 0, 1);
@@ -103,14 +112,11 @@ export async function runMatch(o: MatchOptions): Promise<ShardResult> {
       const child = spawn(
         process.execPath,
         [...process.execArgv, import.meta.filename, '--shard', `${shard}/${o.jobs}`, '--options', JSON.stringify(o)],
-        { stdio: ['ignore', 'pipe', 'inherit'] },
+        { stdio: ['ignore', 'ignore', 'inherit'] },
       );
-      let out = '';
-      child.stdout.on('data', (d) => (out += d));
       child.on('exit', (code) => {
         if (code !== 0) return reject(new Error(`shard ${shard} exited with ${code}`));
-        const line = out.trim().split('\n').pop()!;
-        resolve(JSON.parse(line));
+        resolve(JSON.parse(readFileSync(outFile(o, shard), 'utf8')));
       });
     });
   });
@@ -150,7 +156,8 @@ async function cli() {
     const [i, n] = values.shard.split('/').map(Number);
     const o = JSON.parse(values.options!) as MatchOptions;
     const r = await playShard(o, i, n);
-    process.stdout.write(JSON.stringify(r) + '\n');
+    // via a file: process.exit() can truncate large writes to a stdout pipe
+    writeFileSync(outFile(o, i), JSON.stringify(r));
     process.exit(0);
   }
 

@@ -178,7 +178,8 @@ async function main() {
   if (values.shard) {
     const pos = JSON.parse(readFileSync(values.payload!, 'utf8')) as Pos[];
     const r = await shard(pos, temps, modes, depth);
-    process.stdout.write(JSON.stringify(r) + '\n');
+    // via a file: process.exit() can truncate large writes to a stdout pipe
+    writeFileSync(values.payload! + '.out', JSON.stringify(r));
     process.exit(0);
   }
 
@@ -195,11 +196,11 @@ async function main() {
           process.execPath,
           [...process.execArgv, import.meta.filename, '--shard', String(i), '--payload', payload,
             '--temps', values.temps!, '--depth', String(depth), '--modes', values.modes ?? ''],
-          { stdio: ['ignore', 'pipe', 'inherit'] },
+          { stdio: ['ignore', 'ignore', 'inherit'] },
         );
-        let buf = '';
-        child.stdout.on('data', (d) => (buf += d));
-        child.on('exit', (code) => (code === 0 ? resolve(JSON.parse(buf.trim().split('\n').pop()!)) : reject(new Error(`shard ${i}: ${code}`))));
+        child.on('exit', (code) =>
+          code === 0 ? resolve(JSON.parse(readFileSync(payload + '.out', 'utf8'))) : reject(new Error(`shard ${i}: ${code}`)),
+        );
       });
     }),
   );
