@@ -86,6 +86,22 @@ export async function makePlayer(
   spec: string,
   opts: { seed: number; timeScale: number; useCalibration: boolean },
 ): Promise<BenchPlayer> {
+  if (spec.startsWith('sfdepth:')) {
+    // Skill Level 0 plus a hard depth cap: a much weaker, still deterministic-ish
+    // sparring partner. No official Elo: qualitative rung only.
+    const depth = Number(spec.slice(8));
+    const engine = await createNodeEngine({ 'Skill Level': 0 });
+    return {
+      name: spec,
+      stats: emptyStats(),
+      async move(chess) {
+        const [line] = await engine.analyse(chess.fen(), { multipv: 1, depth });
+        return line.move;
+      },
+      newGame: () => engine.newGame(),
+      close: () => engine.quit(),
+    };
+  }
   if (spec.startsWith('sfskill:')) {
     // Stockfish "Skill Level" 0-20 without UCI_LimitStrength: reaches below the
     // 1320 UCI_Elo floor, but has no official Elo, so it is a qualitative rung.

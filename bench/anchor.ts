@@ -31,11 +31,11 @@ async function main() {
   const estimates: number[] = [];
   const weights: number[] = [];
   for (const rung of values.ladder!.split(',')) {
-    const isSkill = rung.startsWith('skill');
+    const isSkill = rung.startsWith('skill') || rung.startsWith('depth');
     const elo = isSkill ? NaN : Number(rung);
     const r = await runMatch({
       a: values.mode!,
-      b: isSkill ? `sfskill:${rung.slice(5)}` : `sf:${elo}`,
+      b: rung.startsWith('depth') ? `sfdepth:${rung.slice(5)}` : isSkill ? `sfskill:${rung.slice(5)}` : `sf:${elo}`,
       games: Number(values.games),
       jobs: Number(values.jobs),
       seed: elo,
