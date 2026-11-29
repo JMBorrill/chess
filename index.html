@@ -9,23 +9,7 @@
   </head>
   <body>
     <main class="app">
-      <header class="top">
-        <h1>Play Josh</h1>
-        <span id="model-badge" class="badge" title="Which move predictor is loaded">loading…</span>
-      </header>
-
-      <section class="modes" role="radiogroup" aria-label="Difficulty">
-        <button class="mode" role="radio" data-mode="classic">
-          <strong>Classic Josh</strong><small>Faithful</small>
-        </button>
-        <button class="mode" role="radio" data-mode="josh2">
-          <strong>Josh 2.0</strong><small>Stronger</small>
-        </button>
-        <button class="mode" role="radio" data-mode="boss">
-          <strong>Final Boss</strong><small>Engine-backed</small>
-        </button>
-      </section>
-      <p id="mode-blurb" class="blurb"></p>
+      <h1 class="visually-hidden">Play Josh at chess</h1>
 
       <div class="board-wrap">
         <div id="board" class="cg-wrap"></div>
@@ -37,21 +21,10 @@
         <span id="thinking" class="thinking" hidden><i></i><i></i><i></i></span>
       </div>
 
-      <section class="controls">
-        <button id="new-white">New game (white)</button>
-        <button id="new-black">New game (black)</button>
-        <button id="undo">Undo</button>
-        <button id="flip">Flip</button>
+      <section class="controls" aria-label="New game">
+        <button id="new-white">New game as White</button>
+        <button id="new-black">New game as Black</button>
       </section>
-
-      <details class="insight">
-        <summary>Why did Josh play that?</summary>
-        <div id="insight-body"><p class="muted">Make a move to see Josh's reasoning.</p></div>
-      </details>
-
-      <p id="moves" class="moves"></p>
-      <p id="calibration" class="muted small"></p>
-      <p id="rating-note" class="muted small"></p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
