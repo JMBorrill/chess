@@ -49,6 +49,9 @@ async function boot() {
   const policy = new PolicyWorkerClient(new URL(`${BASE}models/josh-policy.onnx`, document.baseURI).href, prof);
 
   const source = await policy.ready;
+  // Not shown, but checkable: 'model' when the personal network loaded, 'heuristic' when the
+  // generic stand-in is playing instead.
+  document.documentElement.dataset.predictor = source;
 
   const player = new JoshPlayer(
     policy,
